@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowUp,
@@ -32,7 +32,6 @@ import { profile as p, sections } from './profile'
 import Editor from './Editor'
 import { EditField, LiveEdits } from './LiveEdits'
 import { Modal, Palette, Terminal } from './Explorer'
-import PointerFollower from './PointerFollower'
 import ProjectArt from './ProjectArt'
 import './style.css'
 
@@ -91,6 +90,7 @@ function Social() {
   )
 }
 function App() {
+  const menuButton = useRef<HTMLButtonElement>(null)
   const [active, setActive] = useState('overview'),
     [menu, setMenu] = useState(false),
     [dialog, setDialog] = useState(''),
@@ -100,6 +100,9 @@ function App() {
   const [motion, setMotion] = useState(
     () => !matchMedia('(prefers-reduced-motion: reduce)').matches
   )
+  useEffect(() => {
+    if (menu) document.querySelector<HTMLAnchorElement>('#primary-nav a')?.focus()
+  }, [menu])
   const [replay, setReplay] = useState(0)
   const [boot, setBoot] = useState(false)
   useEffect(() => {
@@ -133,7 +136,10 @@ function App() {
         setMenu(false)
         setDialog((v) => (v === 'palette' ? '' : 'palette'))
       }
-      if (e.key === 'Escape') setMenu(false)
+      if (e.key === 'Escape' && menuButton.current?.getAttribute('aria-expanded') === 'true') {
+        setMenu(false)
+        menuButton.current.focus()
+      }
     }
     function check() {
       let section = 'overview'
@@ -152,6 +158,11 @@ function App() {
     }
     window.addEventListener('keydown', key)
     window.addEventListener('scroll', check, { passive: true })
+    // The browser can resolve the fragment before React has mounted the sections.
+    const initialSection = document.getElementById(location.hash.slice(1))
+    if (initialSection?.matches('main section')) {
+      initialSection.scrollIntoView({ behavior: 'instant' })
+    }
     check()
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
@@ -202,11 +213,8 @@ function App() {
               <EditField text=".dev" />
             </span>
           </a>
-          <nav aria-label="Primary navigation" className={menu ? 'opened' : ''}>
-            {(menu
-              ? sections
-              : ['Overview', 'Projects', 'Skills', 'Education', 'Contact']
-            ).map((s) => (
+          <nav id="primary-nav" aria-label="Primary navigation" className={menu ? 'opened' : ''}>
+            {sections.map((s) => (
               <a
                 key={s}
                 href={'#' + s.toLowerCase()}
@@ -232,6 +240,8 @@ function App() {
               <span>K</span>
             </button>
             <button
+              ref={menuButton}
+              aria-controls="primary-nav"
               className="mobile-toggle"
               aria-expanded={menu}
               aria-label="Toggle navigation"
@@ -248,7 +258,7 @@ function App() {
           <div className="rail hero-layout">
             <div className="hero-copy">
               <div className="eyebrow">
-                <span className="rule" />{' '}
+                <img className="profile-portrait" src="./portrait.jpg" alt={p.name} width={84} height={84} />{' '}
                 <EditField text="Developer portfolio" />
               </div>
               <h1>
@@ -517,7 +527,6 @@ function App() {
           </a>
         </div>
       </footer>
-      <PointerFollower enabled={motion && !dialog} />
       <LiveEdits enabled={motion && !dialog && !menu} replay={replay} />
       {boot && motion && (
         <button className="boot" onClick={() => setBoot(false)}>

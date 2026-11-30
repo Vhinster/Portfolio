@@ -22,7 +22,7 @@ export function useCursorSwarm(
         trail: trails[i],
         editing: false,
         initialized: false,
-        start: 0,
+        start: -flightMs,
         from: { x: 0, y: 0 },
         point: { x: 0, y: 0 },
         history: [] as Point[],
