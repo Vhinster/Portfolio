@@ -16,6 +16,10 @@ import {
   GitBranch,
   GraduationCap,
   Layers3,
+  Database,
+  Network,
+  Wrench,
+  Boxes,
   Linkedin,
   Mail,
   MapPin,
@@ -30,6 +34,14 @@ import { EditField, LiveEdits } from './LiveEdits'
 import { Modal, Palette, Terminal } from './Explorer'
 import ProjectArt from './ProjectArt'
 import './style.css'
+
+const skillIcons: Record<string, typeof Code2> = {
+  Development: Code2,
+  Analytics: Database,
+  'Systems & QA': Wrench,
+  'Platforms & tools': Boxes,
+  Networking: Network,
+}
 
 function downloadResume() {
   const blocks = [
@@ -69,10 +81,10 @@ function Social() {
   return (
     <div className="social">
       <a href={p.github}>
-        <Github size={16} /> GitHub
+        <Github size={16} /> <EditField text="GitHub" />
       </a>
       <a href={p.linkedin}>
-        <Linkedin size={16} /> LinkedIn
+        <Linkedin size={16} /> <EditField text="LinkedIn" />
       </a>
     </div>
   )
@@ -181,10 +193,13 @@ function App() {
       <a className="skip" href="#projects">
         Skip to projects
       </a>
-      <header>
+      <header data-section={active}>
         <div className="rail navigation">
           <a className="brand" href="#overview" onClick={() => setMenu(false)}>
-            <Mark /> vince<span>.dev</span>
+            <Mark /> vince
+            <span>
+              <EditField text=".dev" />
+            </span>
           </a>
           <nav aria-label="Primary navigation" className={menu ? 'opened' : ''}>
             {(menu
@@ -199,7 +214,7 @@ function App() {
                 }
                 onClick={() => setMenu(false)}
               >
-                {s}
+                <EditField text={s} />
               </a>
             ))}
           </nav>
@@ -232,9 +247,12 @@ function App() {
           <div className="rail hero-layout">
             <div className="hero-copy">
               <div className="eyebrow">
-                <span className="rule" /> Developer portfolio
+                <img className="profile-portrait" src="./portrait.jpg" alt={p.name} width={84} height={84} />{' '}
+                <EditField text="Developer portfolio" />
               </div>
-              <h1>{p.name}</h1>
+              <h1>
+                <EditField text={p.name} />
+              </h1>
               <div className="role">
                 <EditField text={p.role} draft="IT student" />
               </div>
@@ -243,10 +261,10 @@ function App() {
               </p>
               <div className="actions">
                 <a className="button primary" href="#projects">
-                  <Folder size={17} /> View projects
+                  <Folder size={17} /> <EditField text="View projects" />
                 </a>
                 <a className="button" href="#contact">
-                  <Mail size={17} /> Contact me
+                  <Mail size={17} /> <EditField text="Contact me" />
                 </a>
               </div>
               <Social />
@@ -260,20 +278,21 @@ function App() {
           <div className="rail hero-foot">
             <span>
               <MapPin size={14} />
-              {p.location}
+              <EditField text={p.location} />
             </span>
             <span>
-              <GitBranch size={14} /> portfolio / main
+              <GitBranch size={14} /> <EditField text="portfolio / main" />
             </span>
           </div>
         </section>
         <div className="rail">
           <section id="projects" className="section">
             <div className="eyebrow">
-              <Folder size={15} /> Projects
+              <Folder size={15} /> <EditField text="Projects" />
             </div>
             <h2>
-              Selected work<span className="accent">.</span>
+              <EditField text="Selected work" />
+              <span className="accent">.</span>
             </h2>
             <div className="project-grid">
               {p.projects.map((x, i) => (
@@ -290,15 +309,23 @@ function App() {
                         <div className="catalog">
                           <div className="spine" />
                           <BookOpen size={34} />
-                          <strong>EduShare</strong>
-                          <span>Resource catalog</span>
+                          <strong>
+                            <EditField text="EduShare" />
+                          </strong>
+                          <span>
+                            <EditField text="Resource catalog" />
+                          </span>
                         </div>
                       </div>
                     )}
                   </div>
                   <div className="project-body">
-                    <div className="eyebrow subdued">{x.kind}</div>
-                    <h3>{x.name}</h3>
+                    <div className="eyebrow subdued">
+                      <EditField text={x.kind} />
+                    </div>
+                    <h3>
+                      <EditField text={x.name} />
+                    </h3>
                     <p>
                       <EditField
                         text={x.description}
@@ -309,11 +336,14 @@ function App() {
                     </p>
                     <div className="tags">
                       {x.tools.map((s) => (
-                        <span key={s}>{s}</span>
+                        <span key={s}>
+                          <EditField text={s} />
+                        </span>
                       ))}
                     </div>
                     <button className="text-btn" onClick={() => project(i)}>
-                      Explore project <ChevronDown size={16} />
+                      <EditField text="Explore project" />{' '}
+                      <ChevronDown size={16} />
                     </button>
                   </div>
                 </article>
@@ -323,22 +353,26 @@ function App() {
           <section className="section split" id="about">
             <div>
               <div className="eyebrow">
-                <FileCode2 size={15} /> README.md
+                <FileCode2 size={15} /> <EditField text="README.md" />
               </div>
               <h2>
-                About me<span className="accent">.</span>
+                <EditField text="About me" />
+                <span className="accent">.</span>
               </h2>
             </div>
             <div className="prose">
-              <p>{p.about}</p>
+              <p>
+                <EditField text={p.about} />
+              </p>
               <button className="text-btn" onClick={downloadResume}>
-                <Download size={16} /> Download résumé (.txt)
+                <Download size={16} />{' '}
+                <EditField text="Download résumé (.txt)" />
               </button>
             </div>
           </section>
           <section className="section" id="skills">
             <div className="eyebrow">
-              <Braces size={15} /> Skills
+              <Braces size={15} /> <EditField text="Skills" />
             </div>
             <h2>
               <EditField text="Technical toolkit" draft="Toolkit" />
@@ -351,59 +385,91 @@ function App() {
                   key={s}
                   onClick={() => setFilter(s)}
                 >
-                  {s}
+                  <EditField text={s} />
                 </button>
               ))}
             </div>
             <div className="skill-list">
               {Object.entries(p.skills)
                 .filter(([s]) => filter === 'All' || s === filter)
-                .map(([s, items]) => (
-                  <div key={s}>
-                    <h3>{s}</h3>
-                    <p>{items.join('  ·  ')}</p>
-                  </div>
-                ))}
+                .map(([s, items]) => {
+                  const Icon = skillIcons[s] || Braces
+                  return (
+                    <div key={s}>
+                      <Icon
+                        className="skill-icon"
+                        size={21}
+                        aria-hidden="true"
+                      />
+                      <h3>
+                        <EditField text={s} />
+                      </h3>
+                      <p>
+                        <EditField text={items.join('  ·  ')} />
+                      </p>
+                    </div>
+                  )
+                })}
             </div>
           </section>
           <section className="section split" id="education">
             <div>
               <div className="eyebrow">
-                <GraduationCap size={16} /> Education
+                <GraduationCap size={16} /> <EditField text="Education" />
               </div>
               <h2>
-                Academic path<span className="accent">.</span>
+                <EditField text="Academic path" />
+                <span className="accent">.</span>
               </h2>
             </div>
             <div className="timeline">
               {p.education.map(([date, name, details]) => (
                 <article key={name} className="reveal">
-                  <small>{date}</small>
-                  <h3>{name}</h3>
-                  <p>{details}</p>
+                  <small>
+                    <EditField text={date} />
+                  </small>
+                  <h3>
+                    <EditField text={name} />
+                  </h3>
+                  <p>
+                    <EditField text={details} />
+                  </p>
                 </article>
               ))}
             </div>
           </section>
           <section id="credentials" className="section">
             <div className="eyebrow">
-              <Award size={15} /> Credentials
+              <Award size={15} /> <EditField text="Credentials" />
             </div>
             <h2>
-              Training &amp; recognition<span className="accent">.</span>
+              <EditField text="Training & recognition" />
+              <span className="accent">.</span>
             </h2>
             <div className="credentials">
               {p.credentials.map(([date, title, kind, desc, url]) => (
                 <details key={title}>
                   <summary>
-                    <small>{date}</small>
-                    <strong>{title}</strong>
+                    <small>
+                      <EditField text={date} />
+                    </small>
+                    <strong>
+                      <EditField text={title} />
+                    </strong>
                     <ChevronDown size={18} />
                   </summary>
                   <div>
-                    <b>{kind}</b>
-                    <p>{desc}</p>
-                    {url && <a href={url}>View CodeChum certificate</a>}
+                    <b>
+                      <EditField text={kind} />
+                    </b>
+                    <p>
+                      <EditField text={desc} />
+                    </p>
+                    {url && (
+                      <a href={url}>
+                        <EditField text="View CodeChum certificate" />
+                      </a>
+                    )}
                   </div>
                 </details>
               ))}
@@ -412,19 +478,20 @@ function App() {
           <section className="section split contact" id="contact">
             <div>
               <div className="eyebrow">
-                <Mail size={15} /> Contact
+                <Mail size={15} /> <EditField text="Contact" />
               </div>
               <h2>
-                Get in touch<span className="accent">.</span>
+                <EditField text="Get in touch" />
+                <span className="accent">.</span>
               </h2>
             </div>
             <div>
               <a className="email" href={'mailto:' + p.email}>
-                {p.email}
+                <EditField text={p.email} />
               </a>
               <div className="actions">
                 <a className="button primary" href={'mailto:' + p.email}>
-                  <Mail size={16} /> Email me
+                  <Mail size={16} /> <EditField text="Email me" />
                 </a>
                 <button className="button" onClick={copyMail}>
                   <Copy size={15} />
@@ -439,13 +506,13 @@ function App() {
       <footer>
         <div className="rail footer">
           <span>
-            © {new Date().getFullYear()} {p.name}
+            <EditField text={`© ${new Date().getFullYear()} ${p.name}`} />
           </span>
           <button onClick={() => setDialog('terminal')}>
-            <SquareTerminal size={16} /> Terminal
+            <SquareTerminal size={16} /> <EditField text="Terminal" />
           </button>
           <a href="#overview">
-            <ArrowUp size={15} /> Back to top
+            <ArrowUp size={15} /> <EditField text="Back to top" />
           </a>
         </div>
       </footer>
@@ -484,17 +551,24 @@ function App() {
             <Terminal resume={downloadResume} />
           ) : (
             <div className="detail">
+              <LiveEdits enabled={motion} replay={0} inDialog />
               <div className="eyebrow">
                 <Layers3 size={16} />
-                {current.kind}
+                <EditField text={current.kind} />
               </div>
-              <p>{current.detail}</p>
-              <h3>My contribution</h3>
-              <p>{current.work}</p>
+              <p>
+                <EditField text={current.detail} />
+              </p>
+              <h3>
+                <EditField text="My contribution" />
+              </h3>
+              <p>
+                <EditField text={current.work} />
+              </p>
               <div className="tags">
                 {current.tools.map((t) => (
                   <span key={t}>
-                    <Code2 size={13} /> {t}
+                    <Code2 size={13} /> <EditField text={t} />
                   </span>
                 ))}
               </div>
