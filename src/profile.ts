@@ -1,7 +1,5 @@
 export const profile = {
   name: 'Bernard Vince D. Uri',
-  firstLine: 'Bernard Vince',
-  lastLine: 'D. Uri',
   role: 'IT student · Business Analytics',
   location: 'Batangas, Philippines',
   intro:

@@ -1,4 +1,78 @@
 @tailwind utilities;
+.edit-field {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+.edit-overlay {
+  display: none;
+}
+.is-editing .edit-original {
+  opacity: 0;
+}
+.is-editing .edit-overlay {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.is-editing::before {
+  content: '';
+  position: absolute;
+  inset: -3px -5px;
+  border: 1px dashed #75ead14d;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.edit-selection {
+  background: #358f7c;
+  color: white;
+}
+.edit-caret {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0.95em;
+  vertical-align: -0.08em;
+  box-shadow: 1.5px 0 var(--mint);
+  border-right: 1px solid var(--mint);
+  margin-right: -1px;
+}
+.editing-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  color: var(--mint);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(var(--cursor-x, 50vw), var(--cursor-y, 30vh), 0);
+  transition: transform 0.19s cubic-bezier(0.22, 0.75, 0.25, 1), opacity 0.16s;
+}
+.editing-pointer.shown {
+  opacity: 1;
+}
+.editing-pointer svg {
+  display: block;
+  fill: currentColor;
+  stroke: #12342e;
+  stroke-width: 1.5;
+}
+.editing-pointer span {
+  position: absolute;
+  top: 14px;
+  left: 13px;
+  border-radius: 2px 6px 6px 6px;
+  background: var(--mint);
+  color: #112922;
+  padding: 3px 7px;
+  font: 600 11px/1.2 var(--mono);
+}
+.editing-pointer.face-left span {
+  left: auto;
+  right: 7px;
+}
 :root {
   color-scheme: dark;
   --bg: #101314;
@@ -198,14 +272,15 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(64px, 6.35vw, 100px);
-  letter-spacing: -0.069em;
-  line-height: 0.99;
-  margin: 23px 0 21px;
+  font-size: clamp(1.7rem, 9.2cqi, 3.15rem);
+  letter-spacing: -0.048em;
+  line-height: 1.12;
+  margin: 17px 0 12px;
   font-weight: 660;
 }
-h1 .accent {
-  margin-left: 2px;
+.hero-copy {
+  container-type: inline-size;
+  min-width: 0;
 }
 .role {
   font: 500 clamp(14px, 1.2vw, 18px) var(--mono);
@@ -340,6 +415,10 @@ nav a:hover,
   padding: 10px 16px;
 }
 .editor-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 12px var(--mono);
   padding: 10px 16px;
   color: var(--muted);
 }
@@ -414,7 +493,7 @@ nav a:hover,
   border-bottom: 1px solid var(--line);
 }
 h2 {
-  font-size: clamp(34px, 3.4vw, 51px);
+  font-size: clamp(1.85rem, 2.7vw, 2.5rem);
   line-height: 1.12;
   letter-spacing: -0.052em;
   font-weight: 640;
@@ -426,6 +505,8 @@ h2 {
   gap: 22px;
 }
 .project {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 9px;
   overflow: hidden;
@@ -480,6 +561,18 @@ h2 {
 .catalog span {
   font: 11px var(--mono);
 }
+.project-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.project-body .text-btn {
+  margin-top: auto;
+}
+.project-body p {
+  width: 100%;
+}
 .project-body,
 .detail {
   padding: 26px;
@@ -493,7 +586,7 @@ h3 {
   font-weight: 620;
 }
 .project h3 {
-  font-size: 30px;
+  font-size: 26px;
   margin: 6px 0;
 }
 .project p,
@@ -870,7 +963,7 @@ html[data-motion='off'] * {
     margin-bottom: 0;
   }
   .section h2 {
-    font-size: 36px;
+    font-size: clamp(1.7rem, 6.8vw, 2rem);
   }
   .credentials summary {
     grid-template-columns: 95px 1fr 18px;
@@ -891,9 +984,6 @@ html[data-motion='off'] * {
   }
   .email {
     font-size: 23px;
-  }
-  h1 {
-    font-size: clamp(55px, 11vw, 77px);
   }
 }
 @media (max-width: 380px) {

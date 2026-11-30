@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { profile as p, sections } from './profile'
 import Editor from './Editor'
+import { EditField, LiveEdits } from './LiveEdits'
 import { Modal, Palette, Terminal } from './Explorer'
 import ProjectArt from './ProjectArt'
 import './style.css'
@@ -86,6 +87,7 @@ function App() {
   const [motion, setMotion] = useState(
     () => !matchMedia('(prefers-reduced-motion: reduce)').matches
   )
+  const [replay, setReplay] = useState(0)
   const [boot, setBoot] = useState(false)
   useEffect(() => {
     const m = matchMedia('(prefers-reduced-motion: reduce)')
@@ -232,14 +234,13 @@ function App() {
               <div className="eyebrow">
                 <span className="rule" /> Developer portfolio
               </div>
-              <h1>
-                {p.firstLine}
-                <br />
-                {p.lastLine}
-                <span className="accent">.</span>
-              </h1>
-              <div className="role">{p.role}</div>
-              <p>{p.intro}</p>
+              <h1>{p.name}</h1>
+              <div className="role">
+                <EditField text={p.role} draft="IT student" />
+              </div>
+              <p>
+                <EditField text={p.intro} draft="I build applications." />
+              </p>
               <div className="actions">
                 <a className="button primary" href="#projects">
                   <Folder size={17} /> View projects
@@ -252,6 +253,7 @@ function App() {
             </div>
             <Editor
               motion={motion}
+              onReplay={() => setReplay((n) => n + 1)}
               openTerminal={() => setDialog('terminal')}
             />
           </div>
@@ -297,7 +299,14 @@ function App() {
                   <div className="project-body">
                     <div className="eyebrow subdued">{x.kind}</div>
                     <h3>{x.name}</h3>
-                    <p>{x.description}</p>
+                    <p>
+                      <EditField
+                        text={x.description}
+                        draft={
+                          x.description.split(' ').slice(0, 5).join(' ') + '…'
+                        }
+                      />
+                    </p>
                     <div className="tags">
                       {x.tools.map((s) => (
                         <span key={s}>{s}</span>
@@ -332,7 +341,8 @@ function App() {
               <Braces size={15} /> Skills
             </div>
             <h2>
-              Technical toolkit<span className="accent">.</span>
+              <EditField text="Technical toolkit" draft="Toolkit" />
+              <span className="accent">.</span>
             </h2>
             <div className="filters">
               {['All', ...Object.keys(p.skills)].map((s) => (
@@ -439,6 +449,7 @@ function App() {
           </a>
         </div>
       </footer>
+      <LiveEdits enabled={motion && !dialog && !menu} replay={replay} />
       {boot && motion && (
         <button className="boot" onClick={() => setBoot(false)}>
           <SquareTerminal size={15} /> Opening workspace <Minus size={12} />{' '}

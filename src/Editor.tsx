@@ -45,8 +45,10 @@ function syntax(line: string) {
 export default function Editor({
   motion,
   openTerminal,
+  onReplay,
 }: {
   motion: boolean
+  onReplay: () => void
   openTerminal: () => void
 }) {
   const [length, setLength] = useState(source.length)
@@ -97,9 +99,12 @@ export default function Editor({
             title="Replay typing animation"
             aria-label="Replay typing animation"
             disabled={!motion}
-            onClick={() => setRun(run + 1)}
+            onClick={() => {
+              setRun(run + 1)
+              onReplay()
+            }}
           >
-            <RotateCcw size={14} />
+            <RotateCcw size={14} /> Replay edits
           </button>
         </div>
         <div className="code" aria-label="Animated code version of the profile">
