@@ -7,6 +7,7 @@ import {
   Play,
   RotateCcw,
 } from 'lucide-react'
+import { ObjectHandles } from './LiveEdits'
 import { profile as p } from './profile'
 
 const lines = [
@@ -80,7 +81,8 @@ export default function Editor({
   const visible = source.slice(0, length).split('\n')
   const ready = length === source.length
   return (
-    <div className="editor-wrap">
+    <div className="editor-wrap" data-edit-object="resize">
+      <ObjectHandles />
       <div className="editor">
         <div className="editor-bar">
           <span className="dots" aria-hidden="true">

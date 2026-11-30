@@ -1199,3 +1199,95 @@ header[data-section='skills'] {
     display: none;
   }
 }
+[data-edit-object] {
+  position: relative;
+}
+.portrait-slot {
+  display: inline-flex;
+  margin-right: 6px;
+  flex: none;
+}
+.portrait-slot .profile-portrait {
+  margin: 0;
+}
+.object-handles {
+  display: none;
+  position: absolute;
+  inset: 2px;
+  z-index: 2;
+  pointer-events: none;
+  border: 1px solid var(--mint);
+  transform-origin: top left;
+  background: linear-gradient(var(--mint), var(--mint)) left top/5px 5px,
+    linear-gradient(var(--mint), var(--mint)) left bottom/5px 5px,
+    linear-gradient(var(--mint), var(--mint)) right top/5px 5px;
+  background-repeat: no-repeat;
+}
+.drag-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 7px;
+  height: 7px;
+  background: var(--mint);
+  border: 1px solid #183930;
+}
+.object-editing > .object-handles {
+  display: block;
+}
+@keyframes object-fit-frame {
+  0%,
+  22% {
+    transform: translate(7%, 5%) scale(0.68, 0.76);
+  }
+  70% {
+    transform: translate(0, 0) scale(0.96, 1);
+  }
+  90%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes paste-image {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translate(7%, 5%) scale(0.68, 0.76);
+  }
+  24% {
+    opacity: 0.95;
+    transform: translate(7%, 5%) scale(0.68, 0.76);
+  }
+  70% {
+    transform: scale(0.96, 1);
+  }
+  90%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes crop-portrait {
+  0%,
+  45% {
+    border-radius: 4px;
+  }
+  90%,
+  100% {
+    border-radius: 50%;
+  }
+}
+.object-editing > .object-handles,
+.editor-wrap.object-editing > .editor,
+.prose.object-editing > p {
+  transform-origin: top left;
+  animation: object-fit-frame 1.55s ease-in-out both;
+}
+.object-editing[data-edit-object='paste'] > :not(.object-handles) {
+  transform-origin: top left;
+  animation: paste-image 1.55s ease-in-out both;
+}
+.portrait-slot.object-editing > .profile-portrait {
+  animation: paste-image 1.55s ease-in-out both,
+    crop-portrait 1.55s ease-in-out both;
+}

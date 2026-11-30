@@ -30,7 +30,7 @@ import {
 } from 'lucide-react'
 import { profile as p, sections } from './profile'
 import Editor from './Editor'
-import { EditField, LiveEdits } from './LiveEdits'
+import { EditField, LiveEdits, ObjectHandles } from './LiveEdits'
 import { Modal, Palette, Terminal } from './Explorer'
 import ProjectArt from './ProjectArt'
 import './style.css'
@@ -101,7 +101,8 @@ function App() {
     () => !matchMedia('(prefers-reduced-motion: reduce)').matches
   )
   useEffect(() => {
-    if (menu) document.querySelector<HTMLAnchorElement>('#primary-nav a')?.focus()
+    if (menu)
+      document.querySelector<HTMLAnchorElement>('#primary-nav a')?.focus()
   }, [menu])
   const [replay, setReplay] = useState(0)
   const [boot, setBoot] = useState(false)
@@ -136,7 +137,10 @@ function App() {
         setMenu(false)
         setDialog((v) => (v === 'palette' ? '' : 'palette'))
       }
-      if (e.key === 'Escape' && menuButton.current?.getAttribute('aria-expanded') === 'true') {
+      if (
+        e.key === 'Escape' &&
+        menuButton.current?.getAttribute('aria-expanded') === 'true'
+      ) {
         setMenu(false)
         menuButton.current.focus()
       }
@@ -213,7 +217,11 @@ function App() {
               <EditField text=".dev" />
             </span>
           </a>
-          <nav id="primary-nav" aria-label="Primary navigation" className={menu ? 'opened' : ''}>
+          <nav
+            id="primary-nav"
+            aria-label="Primary navigation"
+            className={menu ? 'opened' : ''}
+          >
             {sections.map((s) => (
               <a
                 key={s}
@@ -258,7 +266,16 @@ function App() {
           <div className="rail hero-layout">
             <div className="hero-copy">
               <div className="eyebrow">
-                <img className="profile-portrait" src="./portrait.jpg" alt={p.name} width={84} height={84} />{' '}
+                <span className="portrait-slot" data-edit-object="paste">
+                  <img
+                    className="profile-portrait"
+                    src="./portrait.jpg"
+                    alt={p.name}
+                    width={84}
+                    height={84}
+                  />
+                  <ObjectHandles />
+                </span>{' '}
                 <EditField text="Developer portfolio" />
               </div>
               <h1>
@@ -281,7 +298,7 @@ function App() {
               <Social />
             </div>
             <Editor
-              motion={motion}
+              motion={motion && active === 'overview'}
               onReplay={() => setReplay((n) => n + 1)}
               openTerminal={() => setDialog('terminal')}
             />
@@ -308,7 +325,8 @@ function App() {
             <div className="project-grid">
               {p.projects.map((x, i) => (
                 <article key={x.name} className="project reveal">
-                  <div className="art">
+                  <div className="art" data-edit-object="paste">
+                    <ObjectHandles />
                     {i === 0 ? (
                       <ProjectArt />
                     ) : (
@@ -371,7 +389,8 @@ function App() {
                 <span className="accent">.</span>
               </h2>
             </div>
-            <div className="prose">
+            <div className="prose" data-edit-object="resize">
+              <ObjectHandles />
               <p>
                 <EditField text={p.about} />
               </p>
@@ -527,7 +546,7 @@ function App() {
           </a>
         </div>
       </footer>
-      <LiveEdits enabled={motion && !dialog && !menu} replay={replay} />
+      <LiveEdits enabled={motion && !dialog && !menu} replay={replay} section={active} />
       {boot && motion && (
         <button className="boot" onClick={() => setBoot(false)}>
           <SquareTerminal size={15} /> Opening workspace <Minus size={12} />{' '}

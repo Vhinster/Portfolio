@@ -2,6 +2,18 @@ import { useEffect, useRef } from 'react'
 import { useCursorSwarm, returnPauseMs } from './useCursorSwarm'
 import { MousePointer2 } from 'lucide-react'
 
+const editTargets = '.edit-field, [data-edit-object]'
+
+export function ObjectHandles() {
+  return (
+    <span className="object-handles" aria-hidden="true">
+      <i className="drag-handle" />
+    </span>
+  )
+}
+
+const swarmMembers = Array.from({ length: 10 }, (_, index) => index)
+
 /** The first copy stays in normal flow and is the only copy read aloud. */
 export function EditField({ text, draft }: { text: string; draft?: string }) {
   return (
@@ -15,9 +27,11 @@ export function EditField({ text, draft }: { text: string; draft?: string }) {
 export function LiveEdits({
   enabled,
   replay,
+  section,
   inDialog = false,
 }: {
   enabled: boolean
+  section?: string
   inDialog?: boolean
   replay: number
 }) {
@@ -25,6 +39,7 @@ export function LiveEdits({
   useCursorSwarm(pointer, enabled)
   const completed = useRef(new WeakSet<HTMLElement>())
   const previousReplay = useRef(replay)
+  const previousSection = useRef(section)
   useEffect(() => {
     if (!enabled || !pointer.current) return
     const root = inDialog
@@ -32,9 +47,16 @@ export function LiveEdits({
       : document.getElementById('root')
     if (!root) return
     const visible = new Set<HTMLElement>()
+    if (section && section !== previousSection.current) {
+      document.getElementById(section)?.querySelectorAll<HTMLElement>(editTargets)
+        .forEach(el => completed.current.delete(el))
+      previousSection.current = section
+    }
     if (previousReplay.current !== replay) {
       root
-        .querySelectorAll<HTMLElement>('.hero .edit-field')
+        .querySelectorAll<HTMLElement>(
+          '.hero .edit-field, .hero [data-edit-object]'
+        )
         .forEach((el) => completed.current.delete(el))
       previousReplay.current = replay
     }
@@ -43,6 +65,7 @@ export function LiveEdits({
       let caret: HTMLElement | undefined
       let timer = 0
       let returning = false
+      let dragFrame = 0
 
       function placeCursor() {
         if (!caret) return
@@ -52,25 +75,56 @@ export function LiveEdits({
       }
       function resetField() {
         clearTimeout(timer)
+        cancelAnimationFrame(dragFrame)
         if (active) {
-          active.classList.remove('is-editing')
-          active.querySelector('.edit-overlay')?.replaceChildren()
+          active.classList.remove('is-editing', 'object-editing')
+          active.querySelector(':scope > .edit-overlay')?.replaceChildren()
         }
         cursor.classList.remove('shown')
         active = undefined
         caret = undefined
       }
+      function finish() {
+        resetField()
+        returning = !!pointer.current?.classList.contains('swarming')
+        timer = window.setTimeout(
+          () => {
+            returning = false
+            next()
+          },
+          returning ? returnPauseMs : 0
+        )
+      }
       function next() {
         if (active || returning || document.hidden) return
-        const field = Array.from(visible).find(
-          (el) => !completed.current.has(el)
+        const pending = Array.from(visible).filter(
+          (el) =>
+            !completed.current.has(el) &&
+            !el.parentElement?.closest('.object-editing')
         )
+        const field =
+          pending.find((el) => el.hasAttribute('data-edit-object')) ??
+          pending[0]
         if (!field) {
           cursor.classList.remove('shown')
           return
         }
         active = field
         completed.current.add(field)
+        if (field.hasAttribute('data-edit-object')) {
+          field.classList.add('object-editing')
+          caret = field.querySelector<HTMLElement>(
+            ':scope > .object-handles > .drag-handle'
+          )!
+          cursor.classList.add('shown')
+          const trackHandle = () => {
+            placeCursor()
+            dragFrame = requestAnimationFrame(trackHandle)
+          }
+          trackHandle()
+          timer = window.setTimeout(finish, 1580)
+          return
+        }
         const full = field.querySelector('.edit-original')!.textContent || ''
         const draft =
           field.dataset.draft ||
@@ -95,17 +149,7 @@ export function LiveEdits({
             const pause = /[,.]/.test(full[prefix - 1]) ? 35 : 0
             timer = window.setTimeout(type, 9 + Math.random() * 15 + pause)
           } else {
-            timer = window.setTimeout(() => {
-              resetField()
-              returning = !!pointer.current?.classList.contains('swarming')
-              timer = window.setTimeout(
-                () => {
-                  returning = false
-                  next()
-                },
-                returning ? returnPauseMs : 0
-              )
-            }, 100)
+            timer = window.setTimeout(finish, 100)
           }
         }
         timer = window.setTimeout(() => {
@@ -120,17 +164,7 @@ export function LiveEdits({
         next,
         placeCursor,
         offscreen(el: HTMLElement) {
-          if (el === active) {
-            resetField()
-            returning = !!pointer.current?.classList.contains('swarming')
-            timer = window.setTimeout(
-              () => {
-                returning = false
-                next()
-              },
-              returning ? returnPauseMs : 0
-            )
-          }
+          if (el === active) finish()
         },
         stop() {
           returning = false
@@ -151,6 +185,7 @@ export function LiveEdits({
           if (entry.isIntersecting) visible.add(el)
           else {
             visible.delete(el)
+            completed.current.delete(el)
             writers.forEach((w) => w.offscreen(el))
           }
         }
@@ -160,8 +195,8 @@ export function LiveEdits({
     )
     function scan(node: Element) {
       if (!inDialog && node.closest('dialog')) return
-      if (node.matches('.edit-field')) observer.observe(node)
-      node.querySelectorAll('.edit-field').forEach((el) => {
+      if (node.matches(editTargets)) observer.observe(node)
+      node.querySelectorAll(editTargets).forEach((el) => {
         if (inDialog || !el.closest('dialog')) observer.observe(el)
       })
     }
@@ -209,21 +244,18 @@ export function LiveEdits({
       window.removeEventListener('resize', reposition)
       document.removeEventListener('visibilitychange', visibility)
     }
-  }, [enabled, replay, inDialog])
+  }, [enabled, replay, inDialog, section])
   return (
     <div ref={pointer} aria-hidden="true" className="swarm-layer">
-      {[0, 1, 2, 3, 4, 5].map((index) => (
+      {swarmMembers.map((index) => (
         <div key={index} className="editing-pointer">
           <MousePointer2 size={16} />
         </div>
       ))}
       <svg className="flight-trails" width="100%" height="100%">
-        <path />
-        <path />
-        <path />
-        <path />
-        <path />
-        <path />
+        {swarmMembers.map((index) => (
+          <path key={index} />
+        ))}
       </svg>
     </div>
   )
