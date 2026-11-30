@@ -1,0 +1,497 @@
+import { useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  ArrowUp,
+  Award,
+  BookOpen,
+  Braces,
+  ChevronDown,
+  Code2,
+  Command,
+  Copy,
+  Download,
+  FileCode2,
+  Folder,
+  Github,
+  GitBranch,
+  GraduationCap,
+  Layers3,
+  Linkedin,
+  Mail,
+  MapPin,
+  Menu,
+  Minus,
+  SquareTerminal,
+  X,
+} from 'lucide-react'
+import { profile as p, sections } from './profile'
+import Editor from './Editor'
+import { Modal, Palette, Terminal } from './Explorer'
+import ProjectArt from './ProjectArt'
+import './style.css'
+
+function downloadResume() {
+  const blocks = [
+    p.name,
+    p.role,
+    p.email,
+    p.github,
+    p.linkedin,
+    'ABOUT',
+    p.about,
+    'PROJECTS',
+    ...p.projects.map((x) => x.name + '\n' + x.description + ' ' + x.work),
+    'SKILLS',
+    ...Object.entries(p.skills).map(([k, v]) => k + ' — ' + v.join(', ')),
+    'EDUCATION',
+    ...p.education.map((x) => x.join(' · ')),
+    'TRAINING & CREDENTIALS',
+    ...p.credentials.map((x) => x.slice(0, 3).join(' · ')),
+  ]
+  const url = URL.createObjectURL(
+    new Blob([blocks.join('\n\n')], { type: 'text/plain;charset=utf-8' })
+  )
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'Bernard-Vince-Uri-Resume.txt'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+function Mark() {
+  return (
+    <span className="mark" aria-hidden="true">
+      <SquareTerminal size={22} strokeWidth={2.2} />
+    </span>
+  )
+}
+function Social() {
+  return (
+    <div className="social">
+      <a href={p.github}>
+        <Github size={16} /> GitHub
+      </a>
+      <a href={p.linkedin}>
+        <Linkedin size={16} /> LinkedIn
+      </a>
+    </div>
+  )
+}
+function App() {
+  const [active, setActive] = useState('overview'),
+    [menu, setMenu] = useState(false),
+    [dialog, setDialog] = useState(''),
+    [selected, setSelected] = useState(0),
+    [filter, setFilter] = useState('All'),
+    [copy, setCopy] = useState('Copy email')
+  const [motion, setMotion] = useState(
+    () => !matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+  const [boot, setBoot] = useState(false)
+  useEffect(() => {
+    const m = matchMedia('(prefers-reduced-motion: reduce)')
+    const change = () => setMotion(!m.matches)
+    m.addEventListener('change', change)
+    return () => m.removeEventListener('change', change)
+  }, [])
+  useEffect(() => {
+    document.documentElement.dataset.motion = motion ? 'on' : 'off'
+  }, [motion])
+  useEffect(() => {
+    try {
+      if (
+        !sessionStorage.getItem('workspace-open') &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        sessionStorage.setItem('workspace-open', '1')
+        setBoot(true)
+        const id = setTimeout(() => setBoot(false), 1450)
+        return () => clearTimeout(id)
+      }
+    } catch {
+      /* Storage can be disabled. */
+    }
+  }, [])
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setMenu(false)
+        setDialog((v) => (v === 'palette' ? '' : 'palette'))
+      }
+      if (e.key === 'Escape') setMenu(false)
+    }
+    function check() {
+      let section = 'overview'
+      for (const s of sections) {
+        const id = s.toLowerCase()
+        if (
+          (document.getElementById(id)?.getBoundingClientRect().top ??
+            Infinity) <
+          innerHeight * 0.4
+        )
+          section = id
+      }
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 3)
+        section = 'contact'
+      setActive(section)
+    }
+    window.addEventListener('keydown', key)
+    window.addEventListener('scroll', check, { passive: true })
+    check()
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('entered')
+          observer.unobserve(e.target)
+        }
+      })
+    })
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el))
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('scroll', check)
+      observer.disconnect()
+    }
+  }, [])
+  function go(id: string) {
+    setMenu(false)
+    setDialog('')
+    requestAnimationFrame(() => {
+      location.hash = id
+      document.getElementById(id)?.scrollIntoView()
+    })
+  }
+  function project(i: number) {
+    setSelected(i)
+    setDialog('project')
+  }
+  async function copyMail() {
+    try {
+      await navigator.clipboard.writeText(p.email)
+      setCopy('Copied')
+    } catch {
+      setCopy('Select the email address to copy')
+    }
+  }
+  const current = p.projects[selected]
+  return (
+    <>
+      <a className="skip" href="#projects">
+        Skip to projects
+      </a>
+      <header>
+        <div className="rail navigation">
+          <a className="brand" href="#overview" onClick={() => setMenu(false)}>
+            <Mark /> vince<span>.dev</span>
+          </a>
+          <nav aria-label="Primary navigation" className={menu ? 'opened' : ''}>
+            {(menu
+              ? sections
+              : ['Overview', 'Projects', 'Skills', 'Education', 'Contact']
+            ).map((s) => (
+              <a
+                key={s}
+                href={'#' + s.toLowerCase()}
+                aria-current={
+                  active === s.toLowerCase() ? 'location' : undefined
+                }
+                onClick={() => setMenu(false)}
+              >
+                {s}
+              </a>
+            ))}
+          </nav>
+          <div className="nav-actions">
+            <button
+              className="command-trigger"
+              aria-label="Open command palette"
+              onClick={() => {
+                setMenu(false)
+                setDialog('palette')
+              }}
+            >
+              <Command size={15} />
+              <span>K</span>
+            </button>
+            <button
+              className="mobile-toggle"
+              aria-expanded={menu}
+              aria-label="Toggle navigation"
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+      </header>
+      <main>
+        <section id="overview" className="hero">
+          <div className="hero-grid" />
+          <div className="rail hero-layout">
+            <div className="hero-copy">
+              <div className="eyebrow">
+                <span className="rule" /> Developer portfolio
+              </div>
+              <h1>
+                {p.firstLine}
+                <br />
+                {p.lastLine}
+                <span className="accent">.</span>
+              </h1>
+              <div className="role">{p.role}</div>
+              <p>{p.intro}</p>
+              <div className="actions">
+                <a className="button primary" href="#projects">
+                  <Folder size={17} /> View projects
+                </a>
+                <a className="button" href="#contact">
+                  <Mail size={17} /> Contact me
+                </a>
+              </div>
+              <Social />
+            </div>
+            <Editor
+              motion={motion}
+              openTerminal={() => setDialog('terminal')}
+            />
+          </div>
+          <div className="rail hero-foot">
+            <span>
+              <MapPin size={14} />
+              {p.location}
+            </span>
+            <span>
+              <GitBranch size={14} /> portfolio / main
+            </span>
+          </div>
+        </section>
+        <div className="rail">
+          <section id="projects" className="section">
+            <div className="eyebrow">
+              <Folder size={15} /> Projects
+            </div>
+            <h2>
+              Selected work<span className="accent">.</span>
+            </h2>
+            <div className="project-grid">
+              {p.projects.map((x, i) => (
+                <article key={x.name} className="project reveal">
+                  <div className="art">
+                    {i === 0 ? (
+                      <ProjectArt />
+                    ) : (
+                      <div
+                        className="book-art"
+                        role="img"
+                        aria-label="Illustration of the EduShare resource catalog"
+                      >
+                        <div className="catalog">
+                          <div className="spine" />
+                          <BookOpen size={34} />
+                          <strong>EduShare</strong>
+                          <span>Resource catalog</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <div className="project-body">
+                    <div className="eyebrow subdued">{x.kind}</div>
+                    <h3>{x.name}</h3>
+                    <p>{x.description}</p>
+                    <div className="tags">
+                      {x.tools.map((s) => (
+                        <span key={s}>{s}</span>
+                      ))}
+                    </div>
+                    <button className="text-btn" onClick={() => project(i)}>
+                      Explore project <ChevronDown size={16} />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section className="section split" id="about">
+            <div>
+              <div className="eyebrow">
+                <FileCode2 size={15} /> README.md
+              </div>
+              <h2>
+                About me<span className="accent">.</span>
+              </h2>
+            </div>
+            <div className="prose">
+              <p>{p.about}</p>
+              <button className="text-btn" onClick={downloadResume}>
+                <Download size={16} /> Download résumé (.txt)
+              </button>
+            </div>
+          </section>
+          <section className="section" id="skills">
+            <div className="eyebrow">
+              <Braces size={15} /> Skills
+            </div>
+            <h2>
+              Technical toolkit<span className="accent">.</span>
+            </h2>
+            <div className="filters">
+              {['All', ...Object.keys(p.skills)].map((s) => (
+                <button
+                  aria-pressed={filter === s}
+                  key={s}
+                  onClick={() => setFilter(s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+            <div className="skill-list">
+              {Object.entries(p.skills)
+                .filter(([s]) => filter === 'All' || s === filter)
+                .map(([s, items]) => (
+                  <div key={s}>
+                    <h3>{s}</h3>
+                    <p>{items.join('  ·  ')}</p>
+                  </div>
+                ))}
+            </div>
+          </section>
+          <section className="section split" id="education">
+            <div>
+              <div className="eyebrow">
+                <GraduationCap size={16} /> Education
+              </div>
+              <h2>
+                Academic path<span className="accent">.</span>
+              </h2>
+            </div>
+            <div className="timeline">
+              {p.education.map(([date, name, details]) => (
+                <article key={name} className="reveal">
+                  <small>{date}</small>
+                  <h3>{name}</h3>
+                  <p>{details}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section id="credentials" className="section">
+            <div className="eyebrow">
+              <Award size={15} /> Credentials
+            </div>
+            <h2>
+              Training &amp; recognition<span className="accent">.</span>
+            </h2>
+            <div className="credentials">
+              {p.credentials.map(([date, title, kind, desc, url]) => (
+                <details key={title}>
+                  <summary>
+                    <small>{date}</small>
+                    <strong>{title}</strong>
+                    <ChevronDown size={18} />
+                  </summary>
+                  <div>
+                    <b>{kind}</b>
+                    <p>{desc}</p>
+                    {url && <a href={url}>View CodeChum certificate</a>}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+          <section className="section split contact" id="contact">
+            <div>
+              <div className="eyebrow">
+                <Mail size={15} /> Contact
+              </div>
+              <h2>
+                Get in touch<span className="accent">.</span>
+              </h2>
+            </div>
+            <div>
+              <a className="email" href={'mailto:' + p.email}>
+                {p.email}
+              </a>
+              <div className="actions">
+                <a className="button primary" href={'mailto:' + p.email}>
+                  <Mail size={16} /> Email me
+                </a>
+                <button className="button" onClick={copyMail}>
+                  <Copy size={15} />
+                  <span aria-live="polite">{copy}</span>
+                </button>
+              </div>
+              <Social />
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer>
+        <div className="rail footer">
+          <span>
+            © {new Date().getFullYear()} {p.name}
+          </span>
+          <button onClick={() => setDialog('terminal')}>
+            <SquareTerminal size={16} /> Terminal
+          </button>
+          <a href="#overview">
+            <ArrowUp size={15} /> Back to top
+          </a>
+        </div>
+      </footer>
+      {boot && motion && (
+        <button className="boot" onClick={() => setBoot(false)}>
+          <SquareTerminal size={15} /> Opening workspace <Minus size={12} />{' '}
+          Skip
+        </button>
+      )}
+      {dialog && (
+        <Modal
+          key={dialog}
+          title={
+            dialog === 'palette'
+              ? 'Command palette'
+              : dialog === 'terminal'
+              ? 'Workspace terminal'
+              : current.name
+          }
+          close={() => setDialog('')}
+        >
+          {dialog === 'palette' ? (
+            <Palette
+              go={go}
+              project={project}
+              terminal={() => setDialog('terminal')}
+              motion={motion}
+              toggle={() => {
+                setMotion(!motion)
+                setDialog('')
+              }}
+              resume={downloadResume}
+            />
+          ) : dialog === 'terminal' ? (
+            <Terminal resume={downloadResume} />
+          ) : (
+            <div className="detail">
+              <div className="eyebrow">
+                <Layers3 size={16} />
+                {current.kind}
+              </div>
+              <p>{current.detail}</p>
+              <h3>My contribution</h3>
+              <p>{current.work}</p>
+              <div className="tags">
+                {current.tools.map((t) => (
+                  <span key={t}>
+                    <Code2 size={13} /> {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </Modal>
+      )}
+    </>
+  )
+}
+createRoot(document.getElementById('root')!).render(<App />)

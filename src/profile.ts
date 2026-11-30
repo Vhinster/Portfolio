@@ -1,0 +1,167 @@
+export const profile = {
+  name: 'Bernard Vince D. Uri',
+  firstLine: 'Bernard Vince',
+  lastLine: 'D. Uri',
+  role: 'IT student · Business Analytics',
+  location: 'Batangas, Philippines',
+  intro:
+    'I build mobile and web applications and use data to understand how systems work.',
+  about:
+    'I’m a fourth-year Information Technology student at Batangas State University. My work spans requirements analysis, system design, application testing, and technical documentation. I’m seeking a role where I can support technical and analytical operations.',
+  email: 'urivince062@gmail.com',
+  github: 'https://github.com/vhinster',
+  linkedin: 'https://www.linkedin.com/in/bernard-vince-uri-80094b450/',
+  focus: 'Business Analytics',
+  degree: 'BS Information Technology',
+  projects: [
+    {
+      name: 'CampusAlert',
+      kind: 'Mobile + web',
+      description:
+        'A campus safety application that connects incident reporting, emergency alerts, and staff dispatch in one workspace.',
+      tools: ['React Native', 'React', 'Firebase'],
+      detail:
+        'Students can report incidents, share a location, and find walking routes across campus. A companion web console helps staff review reports and coordinate a response.',
+      work: 'As a full-stack web and app developer on the team, I worked on connecting mobile reports to the web console, improving location tracking, and testing the Android sign-in flow.',
+    },
+    {
+      name: 'EduShare',
+      kind: 'Database design',
+      description:
+        'A digital library designed for the BatStateU Lipa community to share learning resources.',
+      tools: ['SQL', 'Data modeling'],
+      detail:
+        'The design connects users, schools, resources, and donations. Campus access and internet connectivity shaped the scope of the project.',
+      work: 'I worked on the database structure and sample records, including unique email constraints and the relationship between resources and their contributors.',
+    },
+  ],
+  skills: {
+    Development: [
+      'JavaScript',
+      'TypeScript',
+      'PHP',
+      'React',
+      'React Native (Expo)',
+      'Tailwind CSS',
+      'Java',
+      'Python',
+      'C#',
+      'C++',
+    ],
+    Analytics: ['Power BI', 'SQL', 'Excel', 'Data interpretation', 'Reporting'],
+    'Systems & QA': [
+      'Troubleshooting',
+      'Application testing',
+      'Software quality assurance',
+      'Technical documentation',
+      'UAT preparation',
+      'Requirements gathering',
+      'System design',
+    ],
+    'Platforms & tools': [
+      'Firebase Authentication',
+      'Cloud Firestore',
+      'Cloud Messaging',
+      'Google Sign-In',
+      'XAMPP',
+      'Git & GitHub',
+      'VS Code',
+      'Android Studio',
+      'Figma',
+      'Canva',
+      'Word',
+      'PowerPoint',
+    ],
+    Networking: [
+      'Cisco Networking Academy coursework',
+      'CCNA coursework',
+      'Cybersecurity',
+    ],
+  },
+  education: [
+    [
+      '2023 – present',
+      'Batangas State University',
+      'BS Information Technology, Major in Business Analytics · Lipa City Campus. Expected graduation 2027. Current GWA 1.63.',
+    ],
+    ['2021 – 2023', 'Cuenca Senior High School', 'Graduated with honors.'],
+    [
+      '2017 – 2021',
+      'Fermin La Rosa National High School',
+      'Junior high school.',
+    ],
+    ['2011 – 2017', 'Pinagtung-Ulan Elementary School', 'Primary education.'],
+  ],
+  credentials: [
+    [
+      'Oct 17, 2026',
+      'ConvergeIT Conference',
+      'Participation · Batangas Information Technology Society',
+      'Responsible, secure, and sustainable digital technologies.',
+    ],
+    [
+      'Jul 18, 2026',
+      'Application Development I: Programming in Java EE',
+      'Course attendance · Red Hat Academy',
+      'Java EE application development.',
+    ],
+    [
+      'Jul 9, 2026',
+      'Spartan Shield Forum',
+      'Forum attendance',
+      'Safe Spaces, Thriving Spartans.',
+    ],
+    [
+      'Mar 31, 2026',
+      'Safeguarding Digital Freedom and Resilience',
+      'Forum attendance',
+      'Cyber censorship and data protection.',
+    ],
+    [
+      'Mar 28, 2026',
+      'Batangas Information Technology Conference',
+      'Participation · Batangas Information Technology Society',
+      'AI and blockchain for smart cities, smart business, and smart governance.',
+    ],
+    [
+      '2026',
+      'Introduction to Cybersecurity and Python Essentials 1',
+      'Coursework · Cisco Networking Academy',
+      'Additional modules in cybersecurity, ethical hacking, and Python.',
+    ],
+    [
+      'Oct 25, 2025',
+      'DATABIZ Conference',
+      'Participation · Batangas Information Technology Society',
+      'Future-proof skills in data, AI, and analytics.',
+    ],
+    [
+      'Nov 24, 2024',
+      'IT2103 · MySQL',
+      'Course completion · CodeChum',
+      'Completed with a score of 1374/1390.',
+      'https://batstate-u.codechum.com/certificates/3869',
+    ],
+    [
+      '2024',
+      'CCNA coursework',
+      'Course completion · Cisco Networking Academy',
+      'Networking coursework.',
+    ],
+    [
+      'Dec 4, 2023',
+      'TechSynergy',
+      'Seminar attendance · JPCS Lipa Chapter',
+      'Connecting Concepts, Bridging Technologies.',
+    ],
+  ],
+}
+export const sections = [
+  'Overview',
+  'Projects',
+  'About',
+  'Skills',
+  'Education',
+  'Credentials',
+  'Contact',
+] as const

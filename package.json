@@ -1,0 +1,27 @@
+{
+  "name": "bernard-uri-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "lint": "eslint src --ext .ts,.tsx",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "lucide-react": "0.468.0"
+  },
+  "devDependencies": {
+    "vite": "6.4.3",
+    "typescript": "5.6.3",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "tailwindcss": "3.4.19",
+    "postcss": "8.5.28",
+    "eslint": "8.57.1",
+    "@typescript-eslint/parser": "8.69.0"
+  }
+}
