@@ -22,7 +22,6 @@ export function LiveEdits({
   replay: number
 }) {
   const pointer = useRef<HTMLDivElement>(null)
-  useCursorSwarm(pointer, enabled)
   const completed = useRef(new WeakSet<HTMLElement>())
   const previousReplay = useRef(replay)
   useEffect(() => {
@@ -42,13 +41,13 @@ export function LiveEdits({
       let active: HTMLElement | undefined
       let caret: HTMLElement | undefined
       let timer = 0
-      let returning = false
 
       function placeCursor() {
         if (!caret) return
         const rect = caret.getBoundingClientRect()
         cursor.style.setProperty('--cursor-x', rect.left + 'px')
         cursor.style.setProperty('--cursor-y', rect.bottom - 2 + 'px')
+        cursor.classList.toggle('face-left', rect.left > innerWidth - 75)
       }
       function resetField() {
         clearTimeout(timer)
@@ -56,12 +55,11 @@ export function LiveEdits({
           active.classList.remove('is-editing')
           active.querySelector('.edit-overlay')?.replaceChildren()
         }
-        cursor.classList.remove('shown')
         active = undefined
         caret = undefined
       }
       function next() {
-        if (active || returning || document.hidden) return
+        if (active || document.hidden) return
         const field = Array.from(visible).find(
           (el) => !completed.current.has(el)
         )
@@ -97,14 +95,7 @@ export function LiveEdits({
           } else {
             timer = window.setTimeout(() => {
               resetField()
-              returning = !!pointer.current?.classList.contains('swarming')
-              timer = window.setTimeout(
-                () => {
-                  returning = false
-                  next()
-                },
-                returning ? returnPauseMs : 0
-              )
+              next()
             }, 100)
           }
         }
@@ -120,28 +111,16 @@ export function LiveEdits({
         next,
         placeCursor,
         offscreen(el: HTMLElement) {
-          if (el === active) {
-            resetField()
-            returning = !!pointer.current?.classList.contains('swarming')
-            timer = window.setTimeout(
-              () => {
-                returning = false
-                next()
-              },
-              returning ? returnPauseMs : 0
-            )
-          }
+          if (el === active) resetField()
         },
         stop() {
-          returning = false
           resetField()
           cursor.classList.remove('shown')
         },
       }
     }
-    const writers = Array.from(
-      pointer.current.querySelectorAll('.editing-pointer:nth-child(-n+3)'),
-      (el) => createWriter(el as HTMLElement)
+    const writers = Array.from(pointer.current.children, (el) =>
+      createWriter(el as HTMLElement)
     )
     let frame = 0
     const observer = new IntersectionObserver(
@@ -211,20 +190,13 @@ export function LiveEdits({
     }
   }, [enabled, replay, inDialog])
   return (
-    <div ref={pointer} aria-hidden="true" className="swarm-layer">
-      {[0, 1, 2, 3, 4, 5].map((index) => (
-        <div key={index} className="editing-pointer">
+    <div ref={pointer} aria-hidden="true">
+      {['vince', 'edit', 'type'].map((label) => (
+        <div key={label} className="editing-pointer">
           <MousePointer2 size={16} />
+          <span>{label}</span>
         </div>
       ))}
-      <svg className="flight-trails" width="100%" height="100%">
-        <path />
-        <path />
-        <path />
-        <path />
-        <path />
-        <path />
-      </svg>
     </div>
   )
 }

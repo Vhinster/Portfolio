@@ -32,6 +32,7 @@ import { profile as p, sections } from './profile'
 import Editor from './Editor'
 import { EditField, LiveEdits } from './LiveEdits'
 import { Modal, Palette, Terminal } from './Explorer'
+import PointerFollower from './PointerFollower'
 import ProjectArt from './ProjectArt'
 import './style.css'
 
@@ -247,7 +248,7 @@ function App() {
           <div className="rail hero-layout">
             <div className="hero-copy">
               <div className="eyebrow">
-                <img className="profile-portrait" src="./portrait.jpg" alt={p.name} width={84} height={84} />{' '}
+                <span className="rule" />{' '}
                 <EditField text="Developer portfolio" />
               </div>
               <h1>
@@ -516,6 +517,7 @@ function App() {
           </a>
         </div>
       </footer>
+      <PointerFollower enabled={motion && !dialog} />
       <LiveEdits enabled={motion && !dialog && !menu} replay={replay} />
       {boot && motion && (
         <button className="boot" onClick={() => setBoot(false)}>
