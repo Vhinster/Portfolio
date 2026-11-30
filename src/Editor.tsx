@@ -71,7 +71,7 @@ export default function Editor({
       if (n < source.length)
         timer = window.setTimeout(
           type,
-          source[n - 1] === '\n' ? 130 : 10 + Math.random() * 18
+          source[n - 1] === '\n' ? 85 : 7 + Math.random() * 11
         )
     }
     timer = window.setTimeout(type, 230)

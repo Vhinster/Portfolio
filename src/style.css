@@ -198,7 +198,7 @@ header {
 .text-btn,
 .button,
 .command-input,
-.tags span,
+.tags > span,
 .boot {
   display: flex;
   align-items: center;
@@ -558,7 +558,7 @@ h2 {
   letter-spacing: -1px;
   margin-top: 10px;
 }
-.catalog span {
+.catalog > span {
   font: 11px var(--mono);
 }
 .project-body {
@@ -602,7 +602,7 @@ h3 {
   flex-wrap: wrap;
   margin: 18px 0;
 }
-.tags span {
+.tags > span {
   font: 12px var(--mono);
   border: 1px solid #374240;
   border-radius: 4px;
@@ -736,7 +736,7 @@ small,
 footer {
   border-top: 1px solid var(--line);
 }
-.footer span {
+.footer > span {
   margin-right: auto;
 }
 .footer button {
@@ -979,7 +979,7 @@ html[data-motion='off'] * {
     flex-wrap: wrap;
     gap: 14px;
   }
-  .footer span {
+  .footer > span {
     flex-basis: 100%;
   }
   .email {
@@ -1016,5 +1016,193 @@ html[data-motion='off'] * {
   *:after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+/* The visitor keeps the native pointer. Its outer ring becomes a target over controls. */
+.pointer-follower {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 7;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 100ms ease-out, opacity 120ms;
+}
+.pointer-follower.tracking {
+  opacity: 0.78;
+}
+.pointer-follower i {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #92d8c9aa;
+  border-radius: 50%;
+  transition: transform 0.15s, border-radius 0.15s, border-color 0.15s;
+}
+.pointer-follower.over-control i {
+  border-radius: 28%;
+  border-color: var(--mint);
+  transform: rotate(45deg) scale(1.2);
+}
+.editing-pointer {
+  z-index: 6;
+  transition: transform 0.12s ease-out, opacity 0.1s;
+}
+.editing-pointer:nth-child(2) {
+  color: #b2d7ff;
+}
+.editing-pointer:nth-child(3) {
+  color: #f0d79f;
+}
+.editing-pointer:nth-child(2) > span {
+  background: #b2d7ff;
+}
+.editing-pointer:nth-child(3) > span {
+  background: #f0d79f;
+}
+h1 .is-editing::before,
+button .is-editing::before,
+a .is-editing::before {
+  border: 0;
+}
+#about .prose {
+  padding: clamp(20px, 3vw, 38px);
+  border: 1px solid #46524b;
+  border-left: 4px solid #a8caba;
+  background: linear-gradient(115deg, #202a26, #181f1c);
+  border-radius: 0 8px 8px 0;
+}
+#about .prose p {
+  max-width: 58ch;
+  font-family: Georgia, serif;
+  font-size: clamp(17px, 1.45vw, 21px);
+  line-height: 1.65;
+  color: #e0e8df;
+}
+#skills .skill-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+}
+#skills .skill-list > div {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-content: start;
+  align-items: center;
+  gap: 13px;
+  padding: 21px;
+  border: 1px solid #35424a;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #1c262c, #151b1e);
+}
+.skill-icon {
+  color: #a9d4e9;
+}
+#skills .skill-list p {
+  grid-column: 1/-1;
+  font-size: 15px;
+}
+#education {
+  display: block;
+}
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 27px;
+}
+.timeline article {
+  border-left: 0;
+  border-top: 1px solid #577469;
+  padding: 23px 20px 0 0;
+}
+.timeline article:before {
+  top: -5px;
+  left: 0;
+}
+.timeline small {
+  color: #a8d7c2;
+}
+.timeline p {
+  font-size: 15px;
+}
+#credentials .credentials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  align-items: start;
+}
+.credentials details {
+  border: 1px solid #4b463a;
+  border-left: 3px solid #b8a16e;
+  border-radius: 4px;
+  background: #211f1a;
+}
+.credentials summary {
+  grid-template-columns: 1fr 20px;
+  align-content: center;
+  gap: 5px;
+  min-height: 94px;
+  padding: 15px 19px;
+}
+.credentials summary > small {
+  grid-column: 1/-1;
+  color: #d9c69d;
+}
+.credentials summary > svg {
+  color: #d9c69d;
+}
+.credentials details > div {
+  padding: 0 19px 18px;
+}
+.credentials details[open] {
+  background: #27241e;
+}
+#contact {
+  align-items: center;
+}
+#contact > div:last-child {
+  padding: clamp(18px, 3vw, 34px);
+  border: 1px solid #3a524a;
+  border-radius: 8px;
+  background: radial-gradient(circle at right top, #243a30, #141c19 72%);
+}
+#contact .email {
+  display: inline-block;
+  font: 500 clamp(15px, 1.65vw, 24px) / 1.5 var(--mono);
+  letter-spacing: -0.045em;
+}
+header[data-section='credentials'] {
+  border-bottom-color: #786b50;
+}
+header[data-section='skills'] {
+  border-bottom-color: #536d7b;
+}
+@media (max-width: 760px) {
+  .timeline {
+    grid-template-columns: 1fr;
+    margin: 6px 0 0 5px;
+  }
+  .timeline article {
+    border-left: 1px solid #577469;
+    border-top: 0;
+    padding: 0 0 24px 18px;
+  }
+  .timeline article:before {
+    top: 6px;
+    left: -5px;
+  }
+  #credentials .credentials {
+    grid-template-columns: 1fr;
+  }
+  .credentials summary {
+    min-height: 74px;
+  }
+}
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .pointer-follower {
+    display: none;
   }
 }
